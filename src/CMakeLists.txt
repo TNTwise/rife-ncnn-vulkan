@@ -188,7 +188,12 @@ if(NOT USE_SYSTEM_NCNN)
     option(WITH_LAYER_mish "" OFF)
     option(WITH_LAYER_statisticspooling "" OFF)
     option(WITH_LAYER_swish "" OFF)
-    option(WITH_LAYER_gemm "" OFF)
+    # NOTE: Deconvolution_x86/X86_FMA builds an internal Gemm layer when
+    # opt.use_sgemm_convolution is enabled (the default), and calls it without a
+    # null check. If WITH_LAYER_gemm is OFF, create_layer_cpu(Gemm) returns
+    # nullptr and CPU inference segfaults in create_pipeline, so keep it ON.
+    # CACHE FORCE so existing build directories pick up the fix too.
+    set(WITH_LAYER_gemm ON CACHE BOOL "build with layer gemm" FORCE)
     option(WITH_LAYER_groupnorm "" OFF)
     # NOTE: Recent ncnn builds compile the RMSNorm Vulkan layer by default and
     # it reuses LayerNorm reduction shaders. If LayerNorm is disabled,
